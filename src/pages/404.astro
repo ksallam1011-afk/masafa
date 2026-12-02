@@ -1,0 +1,92 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+---
+
+<Layout title="الصفحة مش موجودة — مسافة" description="الصفحة اللي بتدور عليها مش موجودة في مسافة.">
+  <div class="page">
+    <Header />
+
+    <main id="main" class="not-found">
+      <p class="code" aria-hidden="true">٤٠٤</p>
+      <h1>الصفحة دي مش في مسافتك</h1>
+      <p class="lede">
+        يمكن الرابط قديم أو مكتوب غلط. ارجع للصفحة الرئيسية وكمّل عاداتك من مكانها.
+      </p>
+      <a class="home-link" href="/">ارجع للرئيسية</a>
+    </main>
+  </div>
+</Layout>
+
+<style>
+  .page {
+    width: min(100% - 2rem, 1080px);
+    margin-inline: auto;
+    padding-bottom: 4rem;
+  }
+
+  .not-found {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding-block: clamp(3rem, 10vw, 7rem);
+    max-width: 34rem;
+  }
+
+  .code {
+    margin: 0;
+    font-size: clamp(3rem, 12vw, 5rem);
+    font-weight: 800;
+    line-height: 1;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    line-height: 1.3;
+    color: var(--text);
+  }
+
+  .lede {
+    margin: 0;
+    color: var(--text-muted);
+    line-height: 1.9;
+  }
+
+  .home-link {
+    margin-top: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.4rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .home-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  .home-link:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-link {
+      transition: none;
+    }
+
+    .home-link:hover {
+      transform: none;
+    }
+  }
+</style>

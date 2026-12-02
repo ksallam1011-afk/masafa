@@ -1,0 +1,470 @@
+---
+// نموذج إضافة/تعديل عادة — المنطق كله في سكربت HabitList
+
+const colors = [
+  { value: '#0d9488', label: 'أخضر مائي' },
+  { value: '#3b82f6', label: 'أزرق' },
+  { value: '#8b5cf6', label: 'بنفسجي' },
+  { value: '#e11d48', label: 'وردي' },
+  { value: '#f97316', label: 'برتقالي' },
+  { value: '#ca8a04', label: 'عسلي' },
+  { value: '#65a30d', label: 'ليموني' },
+];
+
+const emojis = ['🌱', '💧', '📚', '🏃', '🧘', '🥗', '😴', '✍️'];
+---
+
+<section class="new-habit" aria-labelledby="form-title">
+  <div class="form-head">
+    <span class="head-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+    </span>
+    <div class="head-copy">
+      <h2 id="form-title">عادة جديدة</h2>
+      <p id="form-hint">اسم بسيط، إيموجي، ولون… والباقي علينا.</p>
+    </div>
+  </div>
+
+  <form id="habit-form" novalidate>
+    <div class="form-grid">
+      <div class="field field-name">
+        <label for="habit-name">اسم العادة</label>
+        <input
+          id="habit-name"
+          name="name"
+          type="text"
+          maxlength="40"
+          placeholder="مثلاً: أشرب مياه"
+          autocomplete="off"
+          required
+        />
+      </div>
+
+      <div class="field field-emoji">
+        <label for="habit-emoji">الإيموجي</label>
+        <input
+          id="habit-emoji"
+          name="emoji"
+          type="text"
+          maxlength="12"
+          value="🌱"
+          inputmode="text"
+          autocomplete="off"
+          aria-label="إيموجي العادة"
+        />
+      </div>
+
+      <fieldset class="field field-color">
+        <legend>اللون</legend>
+        <div class="swatches">
+          {colors.map((color, index) => (
+            <label class="swatch" style={`--swatch:${color.value}`} title={color.label}>
+              <input
+                class="sr-only"
+                type="radio"
+                name="color"
+                value={color.value}
+                checked={index === 0}
+              />
+              <span class="swatch-dot" aria-hidden="true"></span>
+              <span class="sr-only">{color.label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="form-actions">
+        <button type="submit" class="submit-btn" id="form-submit">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+          <span id="form-submit-label">أضف العادة</span>
+        </button>
+        <button type="button" class="cancel-btn" id="form-cancel" hidden>إلغاء</button>
+      </div>
+    </div>
+
+    <div class="emoji-row">
+      <span class="emoji-row-label">اقتراحات سريعة</span>
+      <div class="emoji-chips">
+        {emojis.map((emoji) => (
+          <button type="button" class="emoji-chip" data-emoji={emoji} aria-label={`استخدم ${emoji}`}>
+            {emoji}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <p class="form-error" id="form-error" role="alert" hidden></p>
+  </form>
+</section>
+
+<style>
+  .new-habit {
+    position: relative;
+    padding: 24px 26px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    backdrop-filter: blur(10px);
+  }
+
+  .new-habit::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.55;
+  }
+
+  .form-head {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 20px;
+  }
+
+  .head-icon {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 13px;
+  }
+
+  .head-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .head-copy h2 {
+    font-size: 1.18rem;
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
+  .head-copy p {
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+
+  .form-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .field label,
+  .field legend {
+    padding: 0;
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+
+  .field-name {
+    flex: 1 1 220px;
+  }
+
+  .field-emoji {
+    flex: 0 0 86px;
+  }
+
+  .field-color {
+    flex: 0 1 auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .field-color legend {
+    margin-bottom: 7px;
+  }
+
+  .field input[type='text'] {
+    width: 100%;
+    height: 50px;
+    padding: 0 15px;
+    color: var(--text);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      background 160ms ease;
+  }
+
+  .field input[type='text']::placeholder {
+    color: var(--text-faint);
+    font-weight: 400;
+  }
+
+  .field input[type='text']:hover {
+    border-color: var(--border-strong);
+  }
+
+  .field input[type='text']:focus {
+    border-color: var(--accent);
+    outline: 0;
+    box-shadow: var(--ring);
+  }
+
+  .field-emoji input {
+    padding: 0;
+    font-size: 1.35rem;
+    text-align: center;
+  }
+
+  .swatches {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 50px;
+    padding: 4px;
+  }
+
+  .swatch {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    border-radius: 50%;
+  }
+
+  .swatch-dot {
+    width: 26px;
+    height: 26px;
+    background: var(--swatch);
+    border-radius: 50%;
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .swatch:hover .swatch-dot {
+    transform: scale(1.1);
+  }
+
+  .swatch:has(input:checked) .swatch-dot {
+    box-shadow:
+      0 0 0 2px var(--surface),
+      0 0 0 4px var(--swatch);
+  }
+
+  .swatch input:focus-visible + .swatch-dot {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+
+  .form-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    margin-inline-start: auto;
+  }
+
+  .submit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 50px;
+    padding: 0 20px;
+    color: var(--accent-contrast);
+    font-size: 0.88rem;
+    font-weight: 700;
+    background: var(--accent);
+    border-radius: 14px;
+    box-shadow: 0 12px 24px -16px var(--accent);
+    transition:
+      transform 160ms ease,
+      background 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .submit-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .submit-btn:hover {
+    background: var(--accent-strong);
+    box-shadow: 0 16px 30px -16px var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .submit-btn:active {
+    transform: translateY(0);
+  }
+
+  .cancel-btn {
+    height: 50px;
+    padding: 0 16px;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition:
+      color 160ms ease,
+      border-color 160ms ease,
+      background 160ms ease;
+  }
+
+  .cancel-btn:hover {
+    color: var(--text);
+    background: var(--surface-muted);
+    border-color: var(--border-strong);
+  }
+
+  .cancel-btn[hidden] {
+    display: none;
+  }
+
+  .emoji-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .emoji-row-label {
+    color: var(--text-faint);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .emoji-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .emoji-chip {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    font-size: 1.05rem;
+    background: var(--surface-muted);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    transition:
+      transform 140ms ease,
+      background 140ms ease,
+      border-color 140ms ease;
+  }
+
+  .emoji-chip:hover {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 25%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .emoji-chip.is-active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+
+  .form-error {
+    margin-top: 12px;
+    padding: 9px 13px;
+    color: var(--danger);
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: var(--danger-soft);
+    border-radius: 10px;
+  }
+
+  .form-error[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 860px) {
+    .new-habit {
+      padding: 20px;
+      border-radius: var(--radius-md);
+    }
+
+    .form-actions {
+      margin-inline-start: 0;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .field-name {
+      flex-basis: 100%;
+    }
+
+    .field-emoji {
+      flex: 1 1 70px;
+    }
+
+    .field-color {
+      flex: 1 1 100%;
+      order: 3;
+    }
+
+    .swatches {
+      height: auto;
+      padding-block: 4px;
+    }
+
+    .form-actions {
+      order: 4;
+      width: 100%;
+    }
+
+    .submit-btn {
+      flex: 1;
+    }
+
+    .swatch {
+      width: 34px;
+      height: 34px;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .swatches {
+      gap: 4px;
+      padding-inline: 0;
+    }
+
+    .swatch {
+      width: 30px;
+      height: 30px;
+    }
+
+    .swatch-dot {
+      width: 24px;
+      height: 24px;
+    }
+  }
+</style>

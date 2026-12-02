@@ -1,0 +1,1051 @@
+---
+// قائمة العادات + كل منطق التفاعل (إضافة/تعديل/حذف/تسجيل/رسم الخريطة والتشجيع)
+import Heatmap from './Heatmap.astro';
+---
+
+<section class="habits-panel" id="habits-panel" aria-labelledby="habits-title">
+  <div class="storage-warning" id="storage-warning" role="status" hidden>
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M12 8.5v5M12 16.8v.2"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"></path>
+      <path
+        d="M10.3 4.2 2.9 17a2 2 0 0 0 1.7 3h14.8a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linejoin="round"></path>
+    </svg>
+    <p>
+      <strong>التخزين المحلي مش متاح.</strong>
+      العادات هتشتغل في الجلسة الحالية بس ومش هتتحفظ بعد ما تقفل الصفحة.
+    </p>
+  </div>
+
+  <div class="habits-head">
+    <div class="habits-heading">
+      <h2 id="habits-title">عاداتك</h2>
+      <p class="habits-sub" id="habits-sub">خطوة صغيرة كل يوم</p>
+    </div>
+    <span class="habits-count" id="habits-count" aria-label="عدد العادات">٠</span>
+  </div>
+
+  <div class="habit-grid" id="habit-list"></div>
+
+  <div class="empty-state" id="empty-state" hidden>
+    <div class="empty-art" aria-hidden="true">
+      <svg viewBox="0 0 130 96" fill="none">
+        <path
+          d="M18 72C38 66 46 38 64 38C82 38 84 20 108 14"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-dasharray="1 8"></path>
+        <circle cx="18" cy="72" r="5" fill="currentColor" opacity="0.35"></circle>
+        <circle cx="64" cy="38" r="6.5" fill="currentColor" opacity="0.6"></circle>
+        <circle cx="108" cy="14" r="9" fill="currentColor"></circle>
+      </svg>
+    </div>
+    <h3>لسه مفيش مسافة</h3>
+    <p>أول عادة صغيرة هي بداية الطريق. اختار حاجة بتحبها وابدأ النهارده.</p>
+    <button type="button" class="empty-cta" data-action="focus-form">أضف أول عادة</button>
+  </div>
+
+  <div class="habit-prototype" id="habit-card-prototype" hidden aria-hidden="true">
+    <article class="habit-card" data-habit-id="">
+      <div class="habit-card-head">
+        <span class="habit-emoji" data-emoji aria-hidden="true"></span>
+        <div class="habit-identity">
+          <h3 class="habit-name" data-name></h3>
+          <p class="habit-started" data-started></p>
+        </div>
+        <div class="habit-actions">
+          <button
+            type="button"
+            class="habit-icon-btn"
+            data-action="edit"
+            aria-label="تعديل العادة"
+            title="تعديل"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="m14.5 5.5 4 4M4.5 19.5l1-4.2L16.8 4a1.9 1.9 0 0 1 2.7 0l.5.5a1.9 1.9 0 0 1 0 2.7L8.7 18.5l-4.2 1Z"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"></path>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="habit-icon-btn habit-icon-danger"
+            data-action="delete"
+            aria-label="حذف العادة"
+            title="حذف"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M4.5 7h15M9.5 7V4.8c0-.7.6-1.3 1.3-1.3h2.4c.7 0 1.3.6 1.3 1.3V7M7 7l.8 11.4c.1 1 .9 1.6 1.8 1.6h4.8c.9 0 1.7-.7 1.8-1.6L17 7M10 11v5M14 11v5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="habit-stats">
+        <div class="habit-stat">
+          <span class="habit-stat-value" data-stat="current">٠</span>
+          <span class="habit-stat-label">السلسلة الحالية</span>
+        </div>
+        <div class="habit-stat">
+          <span class="habit-stat-value" data-stat="longest">٠</span>
+          <span class="habit-stat-label">أطول سلسلة</span>
+        </div>
+        <div class="habit-stat">
+          <span class="habit-stat-value" data-stat="rate">٠٪</span>
+          <span class="habit-stat-label">التزام ٣٠ يوم</span>
+        </div>
+      </div>
+
+      <div class="habit-heatmap">
+        <Heatmap />
+      </div>
+
+      <button type="button" class="habit-toggle" data-action="toggle" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="m5 12.5 4.2 4.2L19 6.8"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+        </svg>
+        <span data-toggle-label>عملتها النهارده ✓</span>
+      </button>
+
+      <p class="habit-encouragement" data-encouragement></p>
+    </article>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</section>
+
+<script>
+  import { isStorageAvailable, loadHabits, saveHabits } from '../scripts/storage';
+  import {
+    addHabit,
+    adherenceRate,
+    currentStreak,
+    deleteHabit,
+    formatDays,
+    formatNumber,
+    getEncouragement,
+    longestStreak,
+    parseDateKey,
+    toDateKey,
+    todayKey,
+    toggleDay,
+    updateHabit,
+    type Habit,
+  } from '../scripts/habits';
+
+  const shortDateFormatter = new Intl.DateTimeFormat('ar-EG', {
+    day: 'numeric',
+    month: 'long',
+  });
+
+  const weekdayFormatter = new Intl.DateTimeFormat('ar-EG', { weekday: 'long' });
+  const dateFormatter = new Intl.DateTimeFormat('ar-EG', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  function prefersReducedMotion(): boolean {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function init(): void {
+    const panelNode = document.getElementById('habits-panel');
+    const listNode = document.getElementById('habit-list');
+    const prototypeNode = document.getElementById('habit-card-prototype');
+    const formNode = document.getElementById('habit-form');
+
+    if (
+      !(panelNode instanceof HTMLElement) ||
+      !(listNode instanceof HTMLElement) ||
+      !(prototypeNode instanceof HTMLElement) ||
+      !(formNode instanceof HTMLFormElement)
+    ) {
+      return;
+    }
+
+    // نسخ معرّفة بشكل واضح عشان TypeScript يحافظ على النوع جوه الدوال
+    const panel = panelNode;
+    const list = listNode;
+    const prototype = prototypeNode;
+    const form = formNode;
+
+    const nameInput = document.getElementById('habit-name') as HTMLInputElement;
+    const emojiInput = document.getElementById('habit-emoji') as HTMLInputElement;
+    const submitLabel = document.getElementById('form-submit-label') as HTMLSpanElement;
+    const cancelBtn = document.getElementById('form-cancel') as HTMLButtonElement;
+    const formTitle = document.getElementById('form-title') as HTMLElement;
+    const formHint = document.getElementById('form-hint') as HTMLElement;
+    const errorEl = document.getElementById('form-error') as HTMLElement;
+    const countEl = document.getElementById('habits-count') as HTMLElement;
+    const subEl = document.getElementById('habits-sub') as HTMLElement;
+    const emptyState = document.getElementById('empty-state') as HTMLElement;
+    const warning = document.getElementById('storage-warning') as HTMLElement;
+    const toast = document.getElementById('toast') as HTMLElement;
+
+    let habits: Habit[] = loadHabits();
+    let editingId: string | null = null;
+    const storageAvailable = isStorageAvailable();
+    let storageFailureNotified = false;
+    let heatmapFrame = 0;
+    let toastTimer: number | undefined;
+
+    warning.hidden = storageAvailable;
+
+    // ---------- أدوات مساعدة ----------
+
+    function showToast(message: string, kind: 'success' | 'error' = 'success'): void {
+      toast.textContent = message;
+      toast.classList.toggle('is-error', kind === 'error');
+      toast.classList.add('is-visible');
+
+      if (toastTimer) window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => {
+        toast.classList.remove('is-visible');
+      }, 2800);
+    }
+
+    function setText(root: ParentNode, selector: string, value: string): void {
+      const element = root.querySelector<HTMLElement>(selector);
+      if (element) element.textContent = value;
+    }
+
+    function showFormError(message: string): void {
+      errorEl.textContent = message;
+      errorEl.hidden = false;
+    }
+
+    function hideFormError(): void {
+      errorEl.hidden = true;
+      errorEl.textContent = '';
+    }
+
+    function syncEmojiChips(): void {
+      const current = emojiInput.value.trim();
+      form.querySelectorAll<HTMLButtonElement>('[data-emoji]').forEach((chip) => {
+        chip.classList.toggle('is-active', chip.dataset.emoji === current);
+      });
+    }
+
+    function setColor(color: string): void {
+      const radios = Array.from(
+        form.querySelectorAll<HTMLInputElement>('input[name="color"]'),
+      );
+      radios.forEach((radio) => {
+        radio.checked = radio.value.toLowerCase() === color.toLowerCase();
+      });
+      if (!radios.some((radio) => radio.checked) && radios[0]) {
+        radios[0].checked = true;
+      }
+    }
+
+    function startedText(habit: Habit): string {
+      if (habit.createdAt === todayKey()) return 'بدأت النهارده';
+      const date = parseDateKey(habit.createdAt);
+      return date ? `بدأت في ${shortDateFormatter.format(date)}` : 'عادة يومية';
+    }
+
+    function findCard(id: string): HTMLElement | null {
+      return (
+        Array.from(list.children).find(
+          (child) => child instanceof HTMLElement && child.dataset.habitId === id,
+        ) as HTMLElement | undefined
+      ) ?? null;
+    }
+
+    // ---------- الحفظ والرسم ----------
+
+    function persist(): boolean {
+      const saved = saveHabits(habits);
+
+      if (!saved) {
+        warning.hidden = false;
+
+        if (!storageFailureNotified) {
+          storageFailureNotified = true;
+          showToast('مش قادرين نحفظ على الجهاز — التغييرات في الجلسة بس.', 'error');
+        }
+        return false;
+      }
+
+      storageFailureNotified = false;
+      warning.hidden = true;
+      return true;
+    }
+
+    function updateSummary(): void {
+      const today = todayKey();
+      const doneCount = habits.filter((habit) => habit.records.includes(today)).length;
+      const bestStreak = habits.reduce(
+        (best, habit) => Math.max(best, longestStreak(habit.records)),
+        0,
+      );
+
+      const setSummary = (key: string, value: string): void => {
+        const element = document.querySelector<HTMLElement>(`[data-summary="${key}"]`);
+        if (element) element.textContent = value;
+      };
+
+      setSummary('habits', formatNumber(habits.length));
+      setSummary('done', formatNumber(doneCount));
+      setSummary('best', formatNumber(bestStreak));
+
+      const progress = document.querySelector<HTMLElement>('[data-summary-progress]');
+      const progressBar = progress?.parentElement;
+      const percent = habits.length ? Math.round((doneCount / habits.length) * 100) : 0;
+
+      if (progress) progress.style.width = `${percent}%`;
+      if (progressBar) {
+        progressBar.setAttribute('aria-valuenow', String(percent));
+        progressBar.setAttribute('aria-label', `تقدم النهارده: ${formatNumber(percent)}٪`);
+      }
+
+      countEl.textContent = formatNumber(habits.length);
+      countEl.setAttribute('aria-label', `عدد العادات: ${formatNumber(habits.length)}`);
+
+      subEl.textContent =
+        habits.length === 0
+          ? 'خطوة صغيرة كل يوم'
+          : `${formatNumber(doneCount)} من ${formatNumber(habits.length)} اتعملوا النهارده`;
+    }
+
+    function createCard(habit: Habit): HTMLElement {
+      const source = prototype.firstElementChild;
+      if (!(source instanceof HTMLElement)) {
+        throw new Error('مسافة: قالب بطاقة العادة غير موجود.');
+      }
+
+      const card = source.cloneNode(true) as HTMLElement;
+      // السكربتات جوه القالب المنسوخ مش محتاجة تتكرر
+      card.querySelectorAll('script').forEach((script) => script.remove());
+
+      const today = todayKey();
+      const done = habit.records.includes(today);
+      const streak = currentStreak(habit.records);
+      const longest = longestStreak(habit.records);
+      const rate = adherenceRate(habit.records);
+
+      card.dataset.habitId = habit.id;
+      card.style.setProperty('--habit-color', habit.color);
+
+      const emojiEl = card.querySelector<HTMLElement>('[data-emoji]');
+      if (emojiEl) emojiEl.textContent = habit.emoji;
+
+      setText(card, '[data-name]', habit.name);
+      setText(card, '[data-started]', startedText(habit));
+
+      setText(card, '[data-stat="current"]', formatNumber(streak));
+      setText(card, '[data-stat="longest"]', formatNumber(longest));
+      setText(card, '[data-stat="rate"]', `${formatNumber(rate)}٪`);
+
+      const statBlocks = card.querySelectorAll<HTMLElement>('.habit-stat');
+      statBlocks[0]?.setAttribute('aria-label', `السلسلة الحالية: ${formatDays(streak)}`);
+      statBlocks[1]?.setAttribute('aria-label', `أطول سلسلة: ${formatDays(longest)}`);
+      statBlocks[2]?.setAttribute(
+        'aria-label',
+        `نسبة الالتزام في آخر ٣٠ يوم: ${formatNumber(rate)}٪`,
+      );
+
+      const toggleBtn = card.querySelector<HTMLButtonElement>('[data-action="toggle"]');
+      if (toggleBtn) {
+        toggleBtn.classList.toggle('is-done', done);
+        toggleBtn.setAttribute('aria-pressed', done ? 'true' : 'false');
+        toggleBtn.title = done
+          ? 'اضغط للتراجع عن تسجيل اليوم'
+          : 'سجّل إنك عملت العادة النهارده';
+        setText(toggleBtn, '[data-toggle-label]', done ? 'تم النهارده ✓' : 'عملتها النهارده ✓');
+      }
+
+      setText(card, '[data-encouragement]', getEncouragement(streak, done));
+
+      const heatmap = card.querySelector<HTMLElement>('[data-heatmap]');
+      if (heatmap) heatmap.dataset.habitId = habit.id;
+
+      return card;
+    }
+
+    function scheduleHeatmaps(): void {
+      if (heatmapFrame) cancelAnimationFrame(heatmapFrame);
+      heatmapFrame = requestAnimationFrame(() => {
+        heatmapFrame = 0;
+        window.dispatchEvent(
+          new CustomEvent('masafa:render-heatmaps', { detail: { habits } }),
+        );
+      });
+    }
+
+    function render(): void {
+      updateSummary();
+
+      const fragment = document.createDocumentFragment();
+      for (const habit of habits) fragment.append(createCard(habit));
+
+      list.replaceChildren(fragment);
+      emptyState.hidden = habits.length > 0;
+
+      if (editingId && !habits.some((habit) => habit.id === editingId)) {
+        resetForm();
+      }
+
+      scheduleHeatmaps();
+    }
+
+    // ---------- النموذج ----------
+
+    function resetForm(): void {
+      editingId = null;
+      form.reset();
+      nameInput.value = '';
+      emojiInput.value = '🌱';
+      formTitle.textContent = 'عادة جديدة';
+      formHint.textContent = 'اسم بسيط، إيموجي، ولون… والباقي علينا.';
+      submitLabel.textContent = 'أضف العادة';
+      cancelBtn.hidden = true;
+      form.classList.remove('is-editing');
+      hideFormError();
+      syncEmojiChips();
+    }
+
+    function focusForm(): void {
+      form
+        .closest('.new-habit')
+        ?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+      nameInput.focus({ preventScroll: true });
+    }
+
+    function startEdit(id: string): void {
+      const habit = habits.find((item) => item.id === id);
+      if (!habit) return;
+
+      editingId = habit.id;
+      nameInput.value = habit.name;
+      emojiInput.value = habit.emoji;
+      setColor(habit.color);
+      formTitle.textContent = 'تعديل العادة';
+      formHint.textContent = 'غيّر اللي تحبه، وبعدين احفظ.';
+      submitLabel.textContent = 'احفظ التعديل';
+      cancelBtn.hidden = false;
+      form.classList.add('is-editing');
+      hideFormError();
+      syncEmojiChips();
+
+      form
+        .closest('.new-habit')
+        ?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+      nameInput.focus({ preventScroll: true });
+      nameInput.select();
+    }
+
+    function handleSubmit(event: SubmitEvent): void {
+      event.preventDefault();
+
+      const name = nameInput.value.trim().replace(/\s+/g, ' ');
+      const emoji = emojiInput.value.trim() || '🌱';
+      const color =
+        form.querySelector<HTMLInputElement>('input[name="color"]:checked')?.value ?? '#0d9488';
+
+      if (!name) {
+        showFormError('اكتب اسم العادة الأول.');
+        nameInput.focus();
+        return;
+      }
+
+      hideFormError();
+
+      if (editingId) {
+        habits = updateHabit(habits, editingId, { name, emoji, color });
+        resetForm();
+        const saved = persist();
+        render();
+        if (saved) showToast('اتحفظت التعديلات ✓');
+      } else {
+        habits = addHabit(habits, { name, emoji, color });
+        resetForm();
+        const saved = persist();
+        render();
+        if (saved) showToast('عادة جديدة انضافت — خطوة حلوة ✨');
+      }
+
+      nameInput.focus();
+    }
+
+    // ---------- أفعال العادات ----------
+
+    function handleToggle(id: string): void {
+      const habit = habits.find((item) => item.id === id);
+      if (!habit) return;
+
+      const wasDone = habit.records.includes(todayKey());
+      habits = toggleDay(habits, id);
+      const saved = persist();
+      render();
+
+      if (!wasDone) {
+        const card = findCard(id);
+        if (card) {
+          card.classList.add('is-celebrating');
+          window.setTimeout(() => card.classList.remove('is-celebrating'), 700);
+        }
+        if (saved) showToast('تمام! يوم جديد في مسافتك ✨');
+      } else if (saved) {
+        showToast('شيلنا تسجيل النهارده — ولا يهمك، كمّل بكرة.');
+      }
+    }
+
+    function handleDelete(id: string): void {
+      const habit = habits.find((item) => item.id === id);
+      if (!habit) return;
+
+      const confirmed = window.confirm(
+        `تحذف عادة «${habit.name}»؟ كل سجلها هيمشي معاها.`,
+      );
+      if (!confirmed) return;
+
+      habits = deleteHabit(habits, id);
+      if (editingId === id) resetForm();
+      const saved = persist();
+      render();
+      if (saved) showToast('اتشالت العادة.');
+    }
+
+    // ---------- ربط الأحداث ----------
+
+    form.addEventListener('submit', handleSubmit);
+
+    form.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      const chip = target.closest<HTMLButtonElement>('[data-emoji]');
+      if (!chip) return;
+
+      emojiInput.value = chip.dataset.emoji ?? '🌱';
+      syncEmojiChips();
+    });
+
+    emojiInput.addEventListener('input', syncEmojiChips);
+
+    cancelBtn.addEventListener('click', () => {
+      resetForm();
+      showToast('اتلغى التعديل.');
+    });
+
+    panel.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      const actionButton = target.closest<HTMLButtonElement>('[data-action]');
+      if (!actionButton) return;
+
+      const action = actionButton.dataset.action;
+      if (action === 'focus-form') {
+        focusForm();
+        return;
+      }
+
+      const card = actionButton.closest<HTMLElement>('[data-habit-id]');
+      const habitId = card?.dataset.habitId;
+      if (!habitId) return;
+
+      if (action === 'toggle') handleToggle(habitId);
+      else if (action === 'edit') startEdit(habitId);
+      else if (action === 'delete') handleDelete(habitId);
+    });
+
+    // ---------- التشغيل الأولي ----------
+
+    const now = new Date();
+    const weekdayEl = document.getElementById('today-weekday');
+    const dateTextEl = document.getElementById('today-date-text');
+    const timeEl = document.getElementById('today-date') as HTMLTimeElement | null;
+
+    if (weekdayEl) weekdayEl.textContent = weekdayFormatter.format(now);
+    if (dateTextEl) dateTextEl.textContent = dateFormatter.format(now);
+    if (timeEl) timeEl.setAttribute('datetime', toDateKey(now));
+
+    syncEmojiChips();
+    render();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+</script>
+
+<style is:global>
+  .habits-panel {
+    margin-top: 34px;
+  }
+
+  .storage-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 13px 16px;
+    color: var(--danger);
+    background: var(--danger-soft);
+    border: 1px solid color-mix(in srgb, var(--danger) 20%, transparent);
+    border-radius: 14px;
+    font-size: 0.78rem;
+  }
+
+  .storage-warning svg {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+  }
+
+  .storage-warning strong {
+    font-weight: 700;
+  }
+
+  .habits-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .habits-heading h2 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+
+  .habits-sub {
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+  }
+
+  .habits-count {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    min-width: 42px;
+    height: 42px;
+    padding-inline: 12px;
+    color: var(--accent-strong);
+    font-size: 1rem;
+    font-weight: 800;
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
+    border-radius: 999px;
+  }
+
+  .habit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .habit-card {
+    --habit-color: var(--accent);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    overflow: hidden;
+    background:
+      linear-gradient(
+        155deg,
+        color-mix(in srgb, var(--habit-color) 7%, transparent),
+        transparent 45%
+      ),
+      var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform 220ms ease,
+      box-shadow 220ms ease,
+      border-color 220ms ease;
+  }
+
+  .habit-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    inset-inline: 24px;
+    height: 3px;
+    background: var(--habit-color);
+    border-radius: 0 0 999px 999px;
+    opacity: 0.85;
+  }
+
+  .habit-card:hover {
+    border-color: color-mix(in srgb, var(--habit-color) 26%, var(--border));
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  .habit-card.is-celebrating {
+    animation: habit-pulse 620ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @keyframes habit-pulse {
+    0% {
+      transform: scale(1);
+    }
+
+    40% {
+      box-shadow:
+        0 0 0 4px color-mix(in srgb, var(--habit-color) 16%, transparent),
+        var(--shadow-lg);
+      transform: scale(1.012);
+    }
+
+    100% {
+      box-shadow: var(--shadow-sm);
+      transform: scale(1);
+    }
+  }
+
+  .habit-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .habit-emoji {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    font-size: 1.5rem;
+    line-height: 1;
+    background: color-mix(in srgb, var(--habit-color) 13%, transparent);
+    border: 1px solid color-mix(in srgb, var(--habit-color) 20%, transparent);
+    border-radius: 15px;
+  }
+
+  .habit-identity {
+    flex: 1;
+    min-width: 0;
+    padding-top: 2px;
+  }
+
+  .habit-name {
+    overflow-wrap: anywhere;
+    font-size: 1.04rem;
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+
+  .habit-started {
+    margin-top: 1px;
+    color: var(--text-faint);
+    font-size: 0.68rem;
+  }
+
+  .habit-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 2px;
+  }
+
+  .habit-icon-btn {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    color: var(--text-faint);
+    border-radius: 9px;
+    transition:
+      color 150ms ease,
+      background 150ms ease;
+  }
+
+  .habit-icon-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .habit-icon-btn:hover {
+    color: var(--text);
+    background: var(--surface-muted);
+  }
+
+  .habit-icon-danger:hover {
+    color: var(--danger);
+    background: var(--danger-soft);
+  }
+
+  .habit-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 17px;
+    padding: 12px 0;
+    border-block: 1px solid var(--border);
+  }
+
+  .habit-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding-inline: 4px;
+    text-align: center;
+  }
+
+  .habit-stat + .habit-stat {
+    border-inline-start: 1px solid var(--border);
+  }
+
+  .habit-stat-value {
+    color: var(--text);
+    font-size: 1.28rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .habit-stat-label {
+    color: var(--text-faint);
+    font-size: 0.63rem;
+    font-weight: 600;
+  }
+
+  .habit-heatmap {
+    margin-top: 16px;
+  }
+
+  .habit-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 15px;
+    padding: 9px 14px;
+    color: color-mix(in srgb, var(--habit-color) 60%, var(--text));
+    font-size: 0.84rem;
+    font-weight: 700;
+    background: color-mix(in srgb, var(--habit-color) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--habit-color) 25%, transparent);
+    border-radius: 14px;
+    transition:
+      color 180ms ease,
+      background 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
+  }
+
+  .habit-toggle svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .habit-toggle:hover {
+    background: color-mix(in srgb, var(--habit-color) 14%, transparent);
+    border-color: color-mix(in srgb, var(--habit-color) 42%, transparent);
+  }
+
+  .habit-toggle:active {
+    transform: scale(0.985);
+  }
+
+  .habit-toggle.is-done {
+    color: #ffffff;
+    background: color-mix(in srgb, var(--habit-color) 78%, #0b1513);
+    border-color: transparent;
+    box-shadow: 0 12px 26px -18px var(--habit-color);
+  }
+
+  .habit-toggle.is-done:hover {
+    background: color-mix(in srgb, var(--habit-color) 68%, #0b1513);
+  }
+
+  .habit-encouragement {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 10px;
+    color: var(--text-muted);
+    font-size: 0.71rem;
+    line-height: 1.6;
+  }
+
+  .habit-encouragement::before {
+    content: '✦';
+    flex: 0 0 auto;
+    color: var(--habit-color);
+    font-size: 0.66rem;
+    line-height: 1.75;
+  }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 44px 24px 42px;
+    text-align: center;
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+  }
+
+  .empty-art {
+    width: 130px;
+    color: var(--accent);
+    opacity: 0.85;
+  }
+
+  .empty-art svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .empty-state h3 {
+    margin-top: 6px;
+    font-size: 1.18rem;
+    font-weight: 800;
+  }
+
+  .empty-state p {
+    max-width: 340px;
+    margin-top: 4px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+
+  .empty-cta {
+    margin-top: 18px;
+    padding: 10px 22px;
+    color: var(--accent-contrast);
+    font-size: 0.82rem;
+    font-weight: 700;
+    background: var(--accent);
+    border-radius: 999px;
+    transition:
+      background 160ms ease,
+      transform 160ms ease;
+  }
+
+  .empty-cta:hover {
+    background: var(--accent-strong);
+    transform: translateY(-1px);
+  }
+
+  .toast {
+    position: fixed;
+    inset-inline: 16px;
+    bottom: max(24px, env(safe-area-inset-bottom));
+    z-index: 60;
+    width: max-content;
+    max-width: min(420px, calc(100vw - 32px));
+    margin-inline: auto;
+    padding: 11px 19px;
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-align: center;
+    background: #0b5d56;
+    border-radius: 999px;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(12px);
+    transition:
+      opacity 200ms ease,
+      transform 200ms ease;
+  }
+
+  .toast.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .toast.is-error {
+    background: #b42318;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (max-width: 860px) {
+    .habit-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .habits-panel {
+      margin-top: 26px;
+    }
+
+    .habit-card {
+      padding: 17px;
+      border-radius: var(--radius-md);
+    }
+
+    .habit-emoji {
+      width: 44px;
+      height: 44px;
+      font-size: 1.3rem;
+      border-radius: 13px;
+    }
+
+    .habit-stats {
+      margin-top: 14px;
+    }
+
+    .habit-stat-value {
+      font-size: 1.15rem;
+    }
+
+    .empty-state {
+      padding: 34px 18px 32px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .habit-card,
+    .habit-card:hover,
+    .habit-toggle,
+    .habit-icon-btn,
+    .empty-cta,
+    .toast {
+      transition: none;
+      transform: none;
+    }
+
+    .habit-card.is-celebrating,
+    .habit-card:hover {
+      animation: none;
+      transform: none;
+    }
+  }
+</style>

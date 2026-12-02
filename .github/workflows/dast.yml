@@ -1,0 +1,36 @@
+name: DAST (OWASP ZAP baseline)
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Deployed URL to scan (e.g. https://example.com)"
+        required: true
+        type: string
+  schedule:
+    - cron: "31 6 * * 1"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  zap-baseline:
+    name: Passive scan of the live site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: ZAP baseline scan
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: ${{ inputs.url || vars.DEPLOY_URL }}
+          cmd_options: "-a"
+          allow_issue_writing: false
+
+      - name: Upload ZAP report
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: zap-report
+          path: report_html.html
