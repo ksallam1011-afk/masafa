@@ -57,7 +57,7 @@ jobs:
           python-version: "3.12"
       - run: pip install bandit
       - run: bandit -r . -x ./node_modules,./.git,./dist,./tools/security/bin -ll -f json -o bandit.json || true
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: bandit
           path: bandit.json
