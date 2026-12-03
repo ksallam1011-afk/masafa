@@ -19,7 +19,7 @@ jobs:
     name: Passive scan of the live site
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: ZAP baseline scan
         uses: zaproxy/action-baseline@v0.15.0
